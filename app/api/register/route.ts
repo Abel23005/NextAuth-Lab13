@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createUser } from "@/lib/users";
 
+export const runtime = "nodejs";
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();

@@ -9,27 +9,53 @@ export interface User {
   password: string;
 }
 
-const USERS_FILE = path.join(process.cwd(), "data", "users.json");
+function getUsersFilePath(): string {
+  if (process.env.VERCEL) {
+    return path.join("/tmp", "users.json");
+  }
+  return path.join(process.cwd(), "data", "users.json");
+}
 
 function ensureUsersFile(): void {
-  const dir = path.dirname(USERS_FILE);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-  if (!fs.existsSync(USERS_FILE)) {
-    fs.writeFileSync(USERS_FILE, JSON.stringify([], null, 2));
+  const usersFile = getUsersFilePath();
+  const dir = path.dirname(usersFile);
+
+  try {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    if (!fs.existsSync(usersFile)) {
+      fs.writeFileSync(usersFile, JSON.stringify([], null, 2));
+    }
+  } catch {
+    // En serverless el directorio puede ser de solo lectura en algunos paths.
   }
 }
 
 function readUsers(): User[] {
   ensureUsersFile();
-  const data = fs.readFileSync(USERS_FILE, "utf-8");
-  return JSON.parse(data) as User[];
+  const usersFile = getUsersFilePath();
+
+  try {
+    if (!fs.existsSync(usersFile)) {
+      return [];
+    }
+    const data = fs.readFileSync(usersFile, "utf-8");
+    return JSON.parse(data) as User[];
+  } catch {
+    return [];
+  }
 }
 
 function writeUsers(users: User[]): void {
   ensureUsersFile();
-  fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
+  const usersFile = getUsersFilePath();
+
+  try {
+    fs.writeFileSync(usersFile, JSON.stringify(users, null, 2));
+  } catch (error) {
+    throw new Error("No se pudo guardar el usuario en este entorno");
+  }
 }
 
 export function findUserByEmail(email: string): User | undefined {

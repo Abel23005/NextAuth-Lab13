@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import LogoutButton from "@/components/LogoutButton";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth";
 import Provider from "@/components/SessionProvider";
 
 const geistSans = Geist({
@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   title: "Next Auth App",
   description: "My Next Auth App",
 };
+
+export const dynamic = "force-dynamic";
 
 export default async function RootLayout({
   children,
