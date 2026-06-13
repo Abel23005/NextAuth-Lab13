@@ -1,0 +1,2 @@
+# Este archivo mantiene la carpeta data/ en el repositorio.
+# users.json se genera al registrar usuarios y está en .gitignore.
